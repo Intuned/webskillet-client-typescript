@@ -1,0 +1,530 @@
+openapi: 3.1.0
+info:
+  title: Webskillet Runs API
+  version: 0.1.0
+  description: Public Webskillet runs API. Authenticated with an API key
+    (x-api-key); the workspace is resolved from the key server-side. Generated
+    from the Webskillet API schemas — do not edit by hand.
+servers:
+  - url: https://webskillet.ai
+security:
+  - apiKeyAuth: []
+components:
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    WebTaskModel:
+      type: string
+      enum:
+        - haiku
+        - sonnet
+        - opus
+        - gpt-5.6-luna
+    RunInput:
+      type: object
+      properties:
+        task:
+          type: string
+        startUrl:
+          type: string
+          format: uri
+        parameters:
+          type: object
+          additionalProperties: {}
+        outputSchema: {}
+        skilletId:
+          type: string
+        model:
+          $ref: "#/components/schemas/WebTaskModel"
+        proxy:
+          type: string
+          format: uri
+        auth:
+          type: string
+      required:
+        - task
+      additionalProperties: false
+    RunUpdateInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: New display title for the run.
+      required:
+        - title
+      additionalProperties: false
+    RunStartResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+      required:
+        - id
+        - status
+    RunError:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+            - workspace-rate-limited
+            - unauthenticated
+            - no-ai-credits-left
+            - internal-error
+            - timeout
+            - rejected
+        message:
+          type: string
+        details: {}
+      required:
+        - code
+        - message
+    RunSkillet:
+      type: object
+      properties:
+        id:
+          type: string
+        used:
+          type: boolean
+        created:
+          type: boolean
+        updated:
+          type: boolean
+        revisionId:
+          type: string
+        revisionTimestamp:
+          type: string
+          format: date-time
+        variantPrompt:
+          type: string
+        variantSummary:
+          type: string
+      required:
+        - id
+        - used
+        - created
+        - updated
+        - revisionId
+        - revisionTimestamp
+    Skillet:
+      type: object
+      properties:
+        id:
+          type: string
+        revisionId:
+          type:
+            - string
+            - "null"
+        revisionTimestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - revisionId
+        - revisionTimestamp
+    RunComputeCost:
+      type: object
+      properties:
+        unit:
+          type: string
+          enum:
+            - hours
+        amount:
+          type: number
+          minimum: 0
+      required:
+        - unit
+        - amount
+    RunCost:
+      type: object
+      properties:
+        aiUsd:
+          type: number
+          minimum: 0
+        compute:
+          $ref: "#/components/schemas/RunComputeCost"
+    AuthSessionSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type:
+            - string
+            - "null"
+        state:
+          type: string
+        startUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - state
+        - startUrl
+        - createdAt
+    AuthSession:
+      allOf:
+        - $ref: "#/components/schemas/AuthSessionSummary"
+        - type: object
+          properties:
+            proxy:
+              type:
+                - string
+                - "null"
+              format: uri
+            finishUrl:
+              type:
+                - string
+                - "null"
+              format: uri
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - proxy
+            - finishUrl
+            - updatedAt
+    AuthSessionRecordInput:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        proxy:
+          type: string
+        startUrl:
+          type: string
+          format: uri
+        finishUrl:
+          type: string
+          format: uri
+      additionalProperties: false
+    AuthSessionRecordResponse:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        recordingSessionId:
+          type: string
+      required:
+        - url
+        - recordingSessionId
+    RunPending:
+      type: object
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        model:
+          $ref: "#/components/schemas/WebTaskModel"
+        input:
+          $ref: "#/components/schemas/RunInput"
+        status:
+          type: string
+          enum:
+            - pending
+      required:
+        - id
+        - createdAt
+        - status
+    RunStarted:
+      type: object
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        model:
+          $ref: "#/components/schemas/WebTaskModel"
+        input:
+          $ref: "#/components/schemas/RunInput"
+        status:
+          type: string
+          enum:
+            - started
+        startedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - createdAt
+        - status
+        - startedAt
+    RunCompleted:
+      type: object
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        model:
+          $ref: "#/components/schemas/WebTaskModel"
+        input:
+          $ref: "#/components/schemas/RunInput"
+        status:
+          type: string
+          enum:
+            - completed
+        outcome:
+          type: string
+          enum:
+            - success
+            - failed
+        startedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        skillet:
+          $ref: "#/components/schemas/RunSkillet"
+        cost:
+          $ref: "#/components/schemas/RunCost"
+        result: {}
+        error:
+          $ref: "#/components/schemas/RunError"
+      required:
+        - id
+        - createdAt
+        - status
+        - outcome
+        - startedAt
+        - completedAt
+        - cost
+    RunCanceled:
+      type: object
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        model:
+          $ref: "#/components/schemas/WebTaskModel"
+        input:
+          $ref: "#/components/schemas/RunInput"
+        status:
+          type: string
+          enum:
+            - canceled
+        startedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - createdAt
+        - status
+        - startedAt
+        - completedAt
+    Run:
+      oneOf:
+        - $ref: "#/components/schemas/RunPending"
+        - $ref: "#/components/schemas/RunStarted"
+        - $ref: "#/components/schemas/RunCompleted"
+        - $ref: "#/components/schemas/RunCanceled"
+      discriminator:
+        propertyName: status
+        mapping:
+          pending: "#/components/schemas/RunPending"
+          started: "#/components/schemas/RunStarted"
+          completed: "#/components/schemas/RunCompleted"
+          canceled: "#/components/schemas/RunCanceled"
+  parameters: {}
+paths:
+  /api/v1/runs/start:
+    post:
+      operationId: runs_start
+      summary: Start a run.
+      tags:
+        - runs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunInput"
+      responses:
+        "200":
+          description: The run was accepted and is pending.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunStartResponse"
+  /api/v1/runs/{id}:
+    get:
+      operationId: runs_get
+      summary: Get a run's status and result.
+      tags:
+        - runs
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: The current state of the run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+    patch:
+      operationId: runs_update
+      summary: Update a run.
+      tags:
+        - runs
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunUpdateInput"
+      responses:
+        "200":
+          description: The updated run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+  /api/v1/runs:
+    get:
+      operationId: runs_list
+      summary: List recent runs.
+      tags:
+        - runs
+      parameters:
+        - schema:
+            type:
+              - integer
+              - "null"
+          required: false
+          name: offset
+          in: query
+        - schema:
+            type:
+              - integer
+              - "null"
+          required: false
+          name: limit
+          in: query
+      responses:
+        "200":
+          description: Recent runs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Run"
+  /api/v1/skillets:
+    get:
+      operationId: skillets_list
+      summary: List skillets.
+      tags:
+        - skillets
+      responses:
+        "200":
+          description: Skillets and their current revisions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Skillet"
+  /api/v1/authsessions:
+    get:
+      operationId: authSessions_list
+      summary: List ready authentication sessions.
+      tags:
+        - authSessions
+      responses:
+        "200":
+          description: Ready authentication sessions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuthSessionSummary"
+  /api/v1/authsessions/{id}:
+    get:
+      operationId: authSessions_get
+      summary: Get an authentication session.
+      tags:
+        - authSessions
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Authentication session details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+  /api/v1/authsessions/record:
+    post:
+      operationId: authSessions_record
+      summary: Start recording an authentication session.
+      tags:
+        - authSessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthSessionRecordInput"
+      responses:
+        "200":
+          description: Recorder session URL and identifier.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionRecordResponse"
+webhooks: {}
