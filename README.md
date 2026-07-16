@@ -5,16 +5,13 @@ TypeScript client SDK and CLI for Webskillet runs.
 - Client SDK: `import { WebskilletClient } from "webskillet/client-sdk"`.
 - CLI: `webskillet <command>`.
 
-The OpenAPI contract generates the Zod schemas used by both surfaces:
-
-```text
-openapi.yaml → src/lib/generated/webTaskSchemas.ts → SDK and CLI
-```
-
 ## Install
 
 ```bash
+# Use the CLI without installing
 npx webskillet <command>
+
+# Or add the package to your project
 npm install webskillet
 ```
 
@@ -23,10 +20,9 @@ npm install webskillet
 ```ts
 import { WebskilletClient } from "webskillet/client-sdk";
 
-const client = new WebskilletClient(
-  { apiKey: process.env.WEBSKILLET_API_KEY! },
-  { baseUrl: process.env.WEBSKILLET_API_BASE_URL }
-);
+const client = new WebskilletClient({
+  apiKey: process.env.WEBSKILLET_API_KEY!,
+});
 
 const result = await client.runs.run(
   {
@@ -37,7 +33,10 @@ const result = await client.runs.run(
   { timeoutMs: 30 * 60_000 }
 );
 
-console.log(result.status, result.status === "completed" ? result.result : undefined);
+console.log(
+  result.status,
+  result.status === "completed" ? result.result : undefined
+);
 ```
 
 Manage the lifecycle directly when you need custom polling:
@@ -85,24 +84,8 @@ webskillet list --limit 20
 Add `--json` to return machine-readable output. `run` waits indefinitely unless
 you pass `--wait`. A timeout or failed run exits with a nonzero status.
 
-## Configuration
+## Environment Variables
 
-| Variable | Purpose |
-| --- | --- |
+| Variable             | Purpose                          |
+| -------------------- | -------------------------------- |
 | `WEBSKILLET_API_KEY` | API key used by the SDK and CLI. |
-| `WEBSKILLET_API_BASE_URL` | API origin override. |
-| `WEBSKILLET_AUTH0_DOMAIN`, `WEBSKILLET_AUTH0_CLIENT_ID`, `WEBSKILLET_AUTH0_AUDIENCE` | Auth0 settings for browser login. |
-| `WEBSKILLET_SETTINGS_PATH` | Credentials directory override. |
-
-## Develop
-
-```bash
-npm run schemas:generate
-npm run typecheck
-npm run check
-npm test
-npm run build
-```
-
-Update `openapi.yaml` before regenerating the schemas. Don't edit generated
-schemas directly.
