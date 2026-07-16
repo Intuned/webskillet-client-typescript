@@ -5,9 +5,13 @@ export { program } from "./command";
 import "./auth.command";
 import "./auth_login.command";
 import "./auth_logout.command";
+import "./auth_status.command";
 
 // Run commands.
 import "./start.command";
 import "./result.command";
 import "./run.command";
 import "./list.command";
+
+// Skill installation.
+import "./install_skill.command";
