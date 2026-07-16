@@ -41,6 +41,12 @@ export function displayRun(result: Run): void {
   displaySectionHeader("Run result");
   console.log();
   console.log(`${chalk.dim("Run ID:")}    ${chalk.cyan(result.id)}`);
+  if (result.title !== undefined) {
+    console.log(`${chalk.dim("Title:")}     ${result.title}`);
+  }
+  if (result.model !== undefined) {
+    console.log(`${chalk.dim("Model:")}     ${result.model}`);
+  }
   console.log(`${chalk.dim("Status:")}    ${statusColor(result.status)}`);
   console.log(`${chalk.dim("Created:")}   ${formatDate(result.createdAt)}`);
 
@@ -52,12 +58,14 @@ export function displayRun(result: Run): void {
   }
 
   if (result.status === "pending" || result.status === "started") {
+    displayInput(result.input);
     console.log();
     console.log(chalk.yellow("The run is still in progress."));
     return;
   }
 
   if (result.status === "canceled") {
+    displayInput(result.input);
     console.log();
     console.log(chalk.gray("The run was canceled."));
     return;
@@ -65,6 +73,7 @@ export function displayRun(result: Run): void {
 
   console.log(`${chalk.dim("Outcome:")}   ${formatOutcome(result.outcome)}`);
   displayCost(result.cost);
+  displayInput(result.input);
 
   if (result.skillet !== undefined) {
     console.log();
@@ -88,6 +97,15 @@ export function displayRun(result: Run): void {
   console.log();
   console.log(chalk.dim("Result:"));
   console.log(formatJSON(result.result, 80));
+}
+
+function displayInput(input: Run["input"]): void {
+  if (input === undefined) {
+    return;
+  }
+  console.log();
+  console.log(chalk.dim("Input:"));
+  console.log(formatJSON(input, 20));
 }
 
 function formatOutcome(outcome: "success" | "failed"): string {

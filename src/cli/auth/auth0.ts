@@ -11,6 +11,7 @@ import {
   AUTH0_CALLBACK_PORT,
   AUTH0_CLIENT_ID,
   AUTH0_DOMAIN,
+  AUTH0_EXT_APP,
   AUTH0_REDIRECT_URI,
 } from "./constants";
 import {
@@ -226,6 +227,7 @@ export async function auth0Login(): Promise<void> {
       authUrl.searchParams.set("state", state);
       authUrl.searchParams.set("code_challenge", challenge);
       authUrl.searchParams.set("code_challenge_method", "S256");
+      authUrl.searchParams.set("ext-app", AUTH0_EXT_APP);
       if (AUTH0_AUDIENCE) {
         authUrl.searchParams.set("audience", AUTH0_AUDIENCE);
       }
