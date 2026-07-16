@@ -46,6 +46,7 @@ const RunSkillet = z
     revisionId: z.string(),
     revisionTimestamp: z.string().datetime({ offset: true }),
     variantPrompt: z.string().optional(),
+    variantParameters: z.object({}).partial().passthrough().optional(),
     variantSummary: z.string().optional(),
   })
   .passthrough();
