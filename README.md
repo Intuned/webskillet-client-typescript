@@ -71,7 +71,10 @@ Authentication accepts `{ apiKey }`, sent as `x-api-key`, or an async
 ## CLI
 
 ```bash
-webskillet auth login
+webskillet auth login                  # interactive (prompts for a method)
+webskillet auth login --browser        # browser flow, no prompt
+webskillet auth login --api-key <key>  # save an API key, no prompt
+webskillet auth status --json          # exits nonzero when not authenticated
 webskillet auth logout
 
 webskillet start "Extract the title" --start-url https://example.com
@@ -79,7 +82,15 @@ webskillet start "Extract the title" --skillet-id example-title
 webskillet result <run-id>
 webskillet run "Extract the title" --wait 5m
 webskillet list --limit 20
+
+webskillet install-skill
 ```
+
+`install-skill` installs the webskillet agent skill by running
+`npx skills@latest add Intuned/skills --skill webskillet`.
+
+When stdin is not a TTY (agents, CI), `auth login` skips the prompt and starts
+the browser flow automatically.
 
 Add `--json` to return machine-readable output. `run` waits indefinitely unless
 you pass `--wait`. A timeout or failed run exits with a nonzero status.

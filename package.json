@@ -24,8 +24,7 @@
     "README.md"
   ],
   "scripts": {
-    "dev": "tsx watch index.ts",
-    "start": "tsx index.ts",
+    "dev": "tsx index.ts",
     "build": "tsup",
     "clean": "rm -rf dist",
     "schemas:generate": "./scripts/generate-schemas.sh",
