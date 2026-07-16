@@ -106,6 +106,9 @@ components:
           format: date-time
         variantPrompt:
           type: string
+        variantParameters:
+          type: object
+          additionalProperties: {}
         variantSummary:
           type: string
       required:
