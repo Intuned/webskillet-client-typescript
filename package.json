@@ -2,6 +2,8 @@
   "name": "webskillet",
   "version": "0.1.0",
   "description": "Webskillet client SDK and CLI for running browser tasks",
+  "license": "MIT",
+  "author": "THE METRICS SHOP INC.",
   "type": "module",
   "packageManager": "yarn@1.22.22",
   "bin": "./dist/cli.js",
