@@ -1,6 +1,6 @@
 {
   "name": "webskillet",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Webskillet client SDK and CLI for running browser tasks",
   "license": "MIT",
   "author": "THE METRICS SHOP INC.",
