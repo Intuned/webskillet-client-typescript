@@ -48,6 +48,7 @@ const RunSkillet = z
     variantPrompt: z.string().optional(),
     variantParameters: z.object({}).partial().passthrough().optional(),
     variantSummary: z.string().optional(),
+    description: z.string().optional(),
   })
   .passthrough();
 const RunComputeCost = z
@@ -111,6 +112,7 @@ const offset = z.union([z.number(), z.null()]).optional();
 const Skillet = z
   .object({
     id: z.string(),
+    description: z.union([z.string(), z.null()]),
     revisionId: z.union([z.string(), z.null()]),
     revisionTimestamp: z.string().datetime({ offset: true }),
   })

@@ -111,6 +111,8 @@ components:
           additionalProperties: {}
         variantSummary:
           type: string
+        description:
+          type: string
       required:
         - id
         - used
@@ -123,6 +125,10 @@ components:
       properties:
         id:
           type: string
+        description:
+          type:
+            - string
+            - "null"
         revisionId:
           type:
             - string
@@ -132,6 +138,7 @@ components:
           format: date-time
       required:
         - id
+        - description
         - revisionId
         - revisionTimestamp
     RunComputeCost:
