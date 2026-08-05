@@ -82,6 +82,7 @@ components:
             - internal-error
             - timeout
             - rejected
+            - auth-session-expired
         message:
           type: string
         details: {}

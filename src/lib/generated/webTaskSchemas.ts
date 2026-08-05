@@ -67,6 +67,7 @@ const RunError = z
       "internal-error",
       "timeout",
       "rejected",
+      "auth-session-expired",
     ]),
     message: z.string(),
     details: z.unknown().optional(),
