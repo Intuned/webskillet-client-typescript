@@ -115,10 +115,79 @@ describe("WebskilletClient", () => {
     expect(list.captured()?.url).toBe(`${BASE}/api/v1/runs?offset=5&limit=10`);
   });
 
+  test("runs.cancel posts to the cancel route and returns the run", async () => {
+    const { captured } = stubFetch({
+      ...pending(),
+      status: "started",
+      startedAt: "2026-07-13T08:14:24.031Z",
+    });
+    const client = new WebskilletClient({ apiKey: "k" }, { baseUrl: BASE });
+
+    const result = await client.runs.cancel("ru_1");
+
+    expect(captured()).toMatchObject({
+      url: `${BASE}/api/v1/runs/ru_1/cancel`,
+      method: "POST",
+    });
+    // Cancellation is asynchronous, so the run it returns is not yet terminal.
+    expect(result.status).toBe("started");
+  });
+
+  test("runs.events validates progress events", async () => {
+    const { captured } = stubFetch([
+      {
+        id: "ev_1",
+        message: "Opened example.com",
+        screenshot: "https://cdn.example.com/ev_1.png",
+        createdAt: CREATED_AT,
+      },
+    ]);
+    const client = new WebskilletClient({ apiKey: "k" }, { baseUrl: BASE });
+
+    const events = await client.runs.events("ru_1");
+
+    expect(captured()?.url).toBe(`${BASE}/api/v1/runs/ru_1/events`);
+    expect(events[0]?.message).toBe("Opened example.com");
+  });
+
+  test("runs.run reports each progress event once", async () => {
+    const events = [
+      { id: "ev_1", message: "Opened example.com", createdAt: CREATED_AT },
+      { id: "ev_2", message: "Extracted the table", createdAt: CREATED_AT },
+    ];
+    // start, then two runs of the poll loop — each a status fetch followed by
+    // an events fetch. `ev_1` comes back in both, so it must be reported once.
+    const bodies: unknown[] = [pending(), pending(), events.slice(0, 1), completed(), events];
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      const body = bodies[Math.min(calls, bodies.length - 1)];
+      calls += 1;
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+
+    const client = new WebskilletClient({ apiKey: "k" }, { baseUrl: BASE });
+    const seen: string[] = [];
+    await client.runs.run(
+      { task: "x" },
+      {
+        pollIntervalMs: 1,
+        onProgress: (event) => {
+          seen.push(event.message);
+        },
+      }
+    );
+
+    expect(seen).toEqual(["Opened example.com", "Extracted the table"]);
+  });
+
   test("skillets.list validates skillet summaries", async () => {
     const { captured } = stubFetch([
       {
         id: "countries",
+        description: null,
         revisionId: null,
         revisionTimestamp: "2026-07-13T08:14:48.692Z",
       },
@@ -196,6 +265,8 @@ describe("WebskilletClient", () => {
         createdAt: CREATED_AT,
         startedAt: null,
         completedAt: "2026-07-13T08:14:48.692Z",
+        cost: {},
+        reason: { code: "user-canceled", message: "Canceled by the user." },
       },
     ];
     let calls = 0;

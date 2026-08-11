@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { type Run } from "../lib/contract";
+import type { Run } from "../lib/contract";
 import { displaySectionHeader } from "./display";
 import { formatDate, formatJSON } from "./formatting";
 

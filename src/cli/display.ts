@@ -4,6 +4,9 @@ import { consola } from "consola";
 import ora from "ora";
 import { globals } from "./globals";
 
+/** Marks something the run has finished, matching the check in the web UI. */
+export const DONE_MARK = chalk.green("✔");
+
 /**
  * Print a bold section header with an underline. Suppressed in quiet mode.
  */

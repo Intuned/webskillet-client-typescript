@@ -11,6 +11,7 @@ import "./auth_status.command";
 import "./start.command";
 import "./result.command";
 import "./run.command";
+import "./cancel.command";
 import "./list.command";
 
 // Skill installation.

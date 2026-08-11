@@ -90,6 +90,9 @@ const RunCompleted = z
     error: RunError.optional(),
   })
   .passthrough();
+const RunCancelReason = z
+  .object({ code: z.literal("user-canceled"), message: z.string() })
+  .passthrough();
 const RunCanceled = z
   .object({
     id: z.string(),
@@ -100,6 +103,8 @@ const RunCanceled = z
     status: z.literal("canceled"),
     startedAt: z.union([z.string(), z.null()]),
     completedAt: z.string().datetime({ offset: true }),
+    cost: RunCost,
+    reason: RunCancelReason,
   })
   .passthrough();
 const Run = z.discriminatedUnion("status", [
@@ -109,6 +114,14 @@ const Run = z.discriminatedUnion("status", [
   RunCanceled,
 ]);
 const RunUpdateInput = z.object({ title: z.string().min(1).max(80) });
+const RunProgressEvent = z
+  .object({
+    id: z.string(),
+    message: z.string(),
+    screenshot: z.string().url().optional(),
+    createdAt: z.string().datetime({ offset: true }),
+  })
+  .passthrough();
 const offset = z.union([z.number(), z.null()]).optional();
 const Skillet = z
   .object({
@@ -160,9 +173,11 @@ export const schemas = {
   RunCost,
   RunError,
   RunCompleted,
+  RunCancelReason,
   RunCanceled,
   Run,
   RunUpdateInput,
+  RunProgressEvent,
   offset,
   Skillet,
   AuthSessionSummary,

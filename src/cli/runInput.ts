@@ -3,9 +3,7 @@ import { z } from "zod";
 import type { RunInput } from "../lib/contract";
 import { CLIError } from "./errors";
 
-export const runModelOptionSchema = z
-  .enum(["haiku", "sonnet", "opus", "gpt-5.6-luna"])
-  .optional();
+export const runModelOptionSchema = z.enum(["haiku", "sonnet", "opus", "gpt-5.6-luna"]).optional();
 
 /** Raw CLI options for composing a run input. */
 export const runInputOptionsSchema = z.object({

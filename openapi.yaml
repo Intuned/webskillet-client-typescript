@@ -89,6 +89,18 @@ components:
       required:
         - code
         - message
+    RunCancelReason:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+            - user-canceled
+        message:
+          type: string
+      required:
+        - code
+        - message
     RunSkillet:
       type: object
       properties:
@@ -121,6 +133,23 @@ components:
         - updated
         - revisionId
         - revisionTimestamp
+    RunProgressEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        message:
+          type: string
+        screenshot:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - message
+        - createdAt
     Skillet:
       type: object
       properties:
@@ -357,12 +386,18 @@ components:
         completedAt:
           type: string
           format: date-time
+        cost:
+          $ref: "#/components/schemas/RunCost"
+        reason:
+          $ref: "#/components/schemas/RunCancelReason"
       required:
         - id
         - createdAt
         - status
         - startedAt
         - completedAt
+        - cost
+        - reason
     Run:
       oneOf:
         - $ref: "#/components/schemas/RunPending"
@@ -440,6 +475,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Run"
+  /api/v1/runs/{id}/cancel:
+    post:
+      operationId: runs_cancel
+      summary: Cancel a run.
+      tags:
+        - runs
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: The run after the cancellation was requested.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+  /api/v1/runs/{id}/events:
+    get:
+      operationId: runs_events
+      summary: Get a run's progress events.
+      tags:
+        - runs
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Progress events for the run, oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RunProgressEvent"
   /api/v1/runs:
     get:
       operationId: runs_list

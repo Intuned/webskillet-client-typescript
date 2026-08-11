@@ -46,11 +46,27 @@ const { id } = await client.runs.start({ task: "Extract the page title" });
 const current = await client.runs.get(id);
 const updated = await client.runs.update(id, { title: "Example page title" });
 const recent = await client.runs.list({ limit: 20 });
+const events = await client.runs.events(id);
+const canceling = await client.runs.cancel(id);
 ```
+
+`runs.cancel()` returns the run as it stands when the request is accepted.
+Cancellation is asynchronous, so that run is usually not `canceled` yet — poll
+`runs.get()` if you need to observe the terminal state.
 
 `runs.run()` polls until the run is `completed` or `canceled`. It has no default
 deadline. Pass `timeoutMs` to stop waiting after a fixed duration. A completed
 run with `outcome: "failed"` throws `WebskilletRunFailedError`.
+
+Pass `onProgress` to follow the agent's steps as they happen. Each event is
+reported once, oldest first:
+
+```ts
+await client.runs.run(
+  { task: "Extract the title of example.com" },
+  { onProgress: (event) => console.log(event.message) }
+);
+```
 
 The client also exposes the other v1 resources:
 
@@ -81,6 +97,7 @@ webskillet start "Extract the title" --start-url https://example.com
 webskillet start "Extract the title" --skillet-id example-title
 webskillet result <run-id>
 webskillet run "Extract the title" --wait 5m
+webskillet cancel <run-id>
 webskillet list --limit 20
 
 webskillet install-skill
@@ -92,8 +109,18 @@ webskillet install-skill
 When stdin is not a TTY (agents, CI), `auth login` skips the prompt and starts
 the browser flow automatically.
 
+`run` prints the agent's steps as it works, checking each one off as the run
+moves past it:
+
+```
+✔ Opened example.com
+✔ Extracted the page title
+⠹ Submitting the result (12.3s)
+```
+
 Add `--json` to return machine-readable output. `run` waits indefinitely unless
-you pass `--wait`. A timeout or failed run exits with a nonzero status.
+you pass `--wait`. A timeout or failed run exits with a nonzero status. Step
+lines are suppressed under `--json` and `--quiet`.
 
 ## Environment Variables
 

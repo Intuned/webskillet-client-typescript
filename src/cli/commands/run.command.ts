@@ -5,6 +5,7 @@ import { CLI_NAME } from "../cliName";
 import { cliCommandWrapper } from "../commandWrapper";
 import { displaySectionHeader, outputJSON, withSpinner } from "../display";
 import { CLIError, CLIExitError } from "../errors";
+import { globals } from "../globals";
 import { parseWaitOption, pollWithSpinner } from "../polling";
 import { buildRunInput, runInputOptionsSchema } from "../runInput";
 import { displayRun, formatRunError } from "../runs";
@@ -46,12 +47,21 @@ export const runCommand = program
 
       const started = await withSpinner("Starting run...", () => client.runs.start(input));
 
+      // Step lines are chatter on stdout: they would corrupt `--json` output
+      // and have no business showing up under `--quiet`.
+      const showSteps = !globals.json && !globals.quiet;
+
       const outcome = await pollWithSpinner(
         `Waiting for run "${chalk.cyan(started.id)}"`,
         () => client.runs.get(started.id),
         waitMs,
         ["completed", "canceled"],
-        { intervalMs: RUN_CHECK_INTERVAL_MS }
+        {
+          intervalMs: RUN_CHECK_INTERVAL_MS,
+          getSteps: showSteps
+            ? async () => (await client.runs.events(started.id)).map((event) => event.message)
+            : undefined,
+        }
       );
 
       if (outcome.timedOut) {

@@ -35,8 +35,14 @@ export type RunError = z.infer<typeof runErrorSchema>;
 export const runCompletedSchema = schemas.RunCompleted;
 export type RunCompleted = z.infer<typeof runCompletedSchema>;
 
+export const runCancelReasonSchema = schemas.RunCancelReason;
+export type RunCancelReason = z.infer<typeof runCancelReasonSchema>;
+
 export const runCanceledSchema = schemas.RunCanceled;
 export type RunCanceled = z.infer<typeof runCanceledSchema>;
+
+export const runProgressEventSchema = schemas.RunProgressEvent;
+export type RunProgressEvent = z.infer<typeof runProgressEventSchema>;
 
 export const runSchema = schemas.Run;
 export type Run = z.infer<typeof runSchema>;
