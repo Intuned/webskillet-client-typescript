@@ -19,7 +19,7 @@ export const API_KEY_ENV_VAR = "WEBSKILLET_API_KEY";
 // Defaults to the production Auth0 application the webskillet web app uses
 // (see .github/assets/webskillet-env.yml). The application must allow the PKCE
 // flow and have the localhost callback below registered. For the dev tenant,
-// override via env vars (domain excalimeet-dev.us.auth0.com, client
+// override via env vars (domain auth-dev.intuned.io, client
 // BtPbEvKEpbjkknGc9qpUeZL2StSPBxo7, audience https://excalimeet-dev.com).
 
 export const AUTH0_DOMAIN = process.env.WEBSKILLET_AUTH0_DOMAIN ?? "auth.intuned.io";
