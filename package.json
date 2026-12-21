@@ -62,6 +62,12 @@
     "tsup": "^8.0.0",
     "tsx": "^4.20.6",
     "typescript": "^5",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
+  },
+  "resolutions": {
+    "vite": "^7.3.8",
+    "postcss": "^8.5.23",
+    "source-map-js": "^1.2.2",
+    "vitest/tinyexec": "~1.5.1"
   }
 }
